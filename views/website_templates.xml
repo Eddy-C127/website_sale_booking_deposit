@@ -18,8 +18,9 @@
                         </label>
                     </div>
                 </div>
+                
                 <input type="hidden" id="booking_deposit_amount" t-att-value="deposit_amount"/>
-                <input type="hidden" id="booking_total_amount" t-att-value="amount_total"/>
+                <input type="hidden" id="booking_total_amount" t-att-value="amount_total" t-att-data-currency="website_sale_order.currency_id.id" t-att-data-lang="website_sale_order.partner_id.lang"/>
                 <input type="hidden" id="booking_deposit_percentage" t-att-value="deposit_percentage"/>
             </div>
         </xpath>

@@ -1,7 +1,9 @@
 odoo.define('website_sale_booking_deposit.payment_form', function (require) {
 'use strict';
 
-var publicWidget = require('web.public.widget');
+const publicWidget = require('web.public.widget');
+const { _t } = require('web.core');
+const { formatCurrency } = require('web.utils');
 
 publicWidget.registry.WebsiteSaleBookingDeposit = publicWidget.Widget.extend({
     selector: '#booking_deposit_options_wrapper',
@@ -9,58 +11,42 @@ publicWidget.registry.WebsiteSaleBookingDeposit = publicWidget.Widget.extend({
         'change input[name="payment_option"]': '_onPaymentOptionChange',
     },
 
-    /**
-     * @override
-     */
-    start: function () {
-        this._super.apply(this, arguments);
-        this._updateTransactionAmount(); // Ensure correct amount on load
+    async start() {
+        await this._super(...arguments);
+        this.orderCurrency = this.el.querySelector('#booking_total_amount').dataset.currency;
+        this.orderLang = this.el.querySelector('#booking_total_amount').dataset.lang;
+        this._updateTransactionAmount();
     },
 
-    //--------------------------------------------------------------------------
-    // Private
-    //--------------------------------------------------------------------------
-
-    /**
-     * @private
-     */
-    _updateTransactionAmount: function () {
-        const $checkedOption = this.$('input[name="payment_option"]:checked');
-        if (!$checkedOption.length) {
+    _updateTransactionAmount() {
+        const checkedOption = this.el.querySelector('input[name="payment_option"]:checked');
+        if (!checkedOption) {
             return;
         }
 
-        const option = $checkedOption.val();
-        const $amountTotalEl = $('.oe_website_sale .o_payment_total_amount .oe_currency_value');
+        const option = checkedOption.value;
+        const amountTotalEl = document.querySelector('.oe_website_sale .o_payment_total_amount .oe_currency_value');
         let newAmount = 0.0;
-        
-        // El monto total a pagar debe reflejarse en el resumen del pedido
-        // y también debe ser el que se procese
-        if (option === 'deposit') {
-            newAmount = parseFloat($('#booking_deposit_amount').val());
-        } else {
-            newAmount = parseFloat($('#booking_total_amount').val());
-        }
 
-        // Formatear el monto para mostrarlo correctamente
-        // Esta es una forma simple, Odoo usa un sistema más complejo que podemos
-        // instanciar si fuera necesario.
-        const formattedAmount = newAmount.toLocaleString(
-            'en-US', // Odoo's lang format can be used here for more accuracy
-            { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        );
-        $amountTotalEl.text(formattedAmount);
+        if (option === 'deposit') {
+            newAmount = parseFloat(this.el.querySelector('#booking_deposit_amount').value);
+        } else {
+            newAmount = parseFloat(this.el.querySelector('#booking_total_amount').value);
+        }
+        
+        // Usamos el formateador de Odoo para asegurar consistencia
+        const formattedAmount = formatCurrency(newAmount, this.orderCurrency, {
+            noSymbol: true, // El símbolo ya está en la plantilla
+            humanReadable: true,
+            lang: this.orderLang,
+        });
+
+        if (amountTotalEl) {
+            amountTotalEl.textContent = formattedAmount;
+        }
     },
 
-    //--------------------------------------------------------------------------
-    // Handlers
-    //--------------------------------------------------------------------------
-
-    /**
-     * @private
-     * @param {Event} ev
-     */
-    _onPaymentOptionChange: function (ev) {
+    _onPaymentOptionChange(ev) {
         this._updateTransactionAmount();
     },
 });

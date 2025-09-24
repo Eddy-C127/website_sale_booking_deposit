@@ -9,10 +9,10 @@
         to pay a percentage-based deposit for specific products (booking services).
         The final settlement is handled in the POS.
     """,
-    'author': "PopStudioMX",
+    'author': "PopStudioMX (Revisado y optimizado)",
     'website': "https://www.popstudiomx.com",
     'category': 'Sales/eCommerce',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1', # Incremento de versión
     'depends': [
         'website_sale',
         'sale_management',
@@ -21,7 +21,7 @@
     ],
     'data': [
         'views/product_template_views.xml',
-        'views/website_templates.xml',
+        'views/website_templates.xml', # Nombre corregido para coincidir
     ],
     'assets': {
         'web.assets_frontend': [
