@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_order_form_inherit_booking_deposit" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.booking.deposit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='payment_term_id']" position="after">
+                    <field name="is_deposit_order" readonly="1" invisible="not is_deposit_order"/>
+                    <field name="deposit_amount" readonly="1" invisible="not is_deposit_order"/>
+                    <field name="remaining_amount" readonly="1" invisible="not is_deposit_order"/>
+                    <field name="deposit_invoice_id" readonly="1" invisible="not is_deposit_order" 
+                           options="{'no_create': True, 'no_open': True}"/>
+                </xpath>
+            </field>
+        </record>
+        
+        <record id="view_sales_order_filter_inherit" model="ir.ui.view">
+            <field name="name">sale.order.list.select.booking</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                    <filter string="Órdenes con anticipo" name="deposit_orders" 
+                            domain="[('is_deposit_order', '=', True)]"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
